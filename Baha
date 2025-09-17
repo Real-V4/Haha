@@ -1,0 +1,84 @@
+-- 🌟 CoreGui Hider + Bypass Anti Cheat Loading Screen (White Bold Title + Animated "...") 🌟
+local StarterGui = game:GetService("StarterGui")
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 🔒 Hide all CoreGui
+local function hideAllCoreGui()
+    for _, t in ipairs(Enum.CoreGuiType:GetEnumItems()) do
+        pcall(function() StarterGui:SetCoreGuiEnabled(t, false) end)
+    end
+    pcall(function() StarterGui:SetCore("TopbarEnabled", false) end)
+end
+
+hideAllCoreGui()
+task.spawn(function()
+    while true do
+        hideAllCoreGui()
+        task.wait(0.5)
+    end
+end)
+
+-- 🎯 Kill TriggerPoint
+local trigger = CoreGui:FindFirstChild("TriggerPoint", true)
+if trigger then trigger:Destroy() end
+CoreGui.DescendantAdded:Connect(function(obj)
+    if obj.Name == "TriggerPoint" then obj:Destroy() end
+end)
+
+-- 🖤 Permanent Black Loading Screen
+local bg = Instance.new("ScreenGui")
+bg.Name = "BypassLoading"
+bg.Parent = playerGui
+bg.IgnoreGuiInset = true
+bg.ResetOnSpawn = false
+bg.DisplayOrder = 9999
+bg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local bgFrame = Instance.new("Frame")
+bgFrame.Size = UDim2.new(1,0,1,0)
+bgFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+bgFrame.BorderSizePixel = 0
+bgFrame.Parent = bg
+
+-- ⚪ Title (White + Bold)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0.9,0,0,60)
+title.Position = UDim2.new(0.5,0,0.45,0)
+title.AnchorPoint = Vector2.new(0.5,0)
+title.BackgroundTransparency = 1
+title.Text = "We're Bypass Anti Cheat"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold -- ✅ Bold white font
+title.Parent = bgFrame
+
+-- ⚪ Subtitle (with animated "...")
+local sub = Instance.new("TextLabel")
+sub.Size = UDim2.new(0.9,0,0,40)
+sub.Position = UDim2.new(0.5,0,0.62,0)
+sub.AnchorPoint = Vector2.new(0.5,0)
+sub.BackgroundTransparency = 1
+sub.Text = "Please wait a minute"
+sub.TextColor3 = Color3.fromRGB(200,200,200)
+sub.TextScaled = true
+sub.Font = Enum.Font.Gotham -- simple clean font
+sub.Parent = bgFrame
+
+-- ✨ Animate "..."
+task.spawn(function()
+    local dots = {".","..","..."}
+    local i = 1
+    while sub.Parent do
+        sub.Text = "Please wait a minute" .. dots[i]
+        i = i % #dots + 1
+        task.wait(0.6)
+    end
+end)
+
+-- ⚠️ NOTE:
+-- This loading screen stays forever.
+-- Destroy it manually when your script finishes:
+-- bg:Destroy()
